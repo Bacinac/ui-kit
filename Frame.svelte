@@ -53,6 +53,7 @@
 		help,
 		version = '',
 		focus = false,
+		title,
 		brand,
 		bar,
 		children
@@ -71,6 +72,9 @@
 		version?: string;
 		/** a page doing something that needs the bottom of a phone to itself */
 		focus?: boolean;
+		/** the page's own name, when the product names every page: the top bar
+		 * then says it in place of the section, as the page's heading */
+		title?: string;
 		brand: Snippet;
 		bar?: Snippet;
 		children: Snippet;
@@ -181,7 +185,8 @@
 	<div class="column">
 		<header>
 			<a href="/" class="brand">{@render brand()}</a>
-			{#if here}<span class="here" class:section={here.section}>{here.label}</span>{/if}
+			{#if title}<h1 class="here" class:section={here?.section && here.label === title}>{title}</h1>
+			{:else if here}<span class="here" class:section={here.section}>{here.label}</span>{/if}
 			<div class="bar">{@render bar?.()}</div>
 			{#if actions.current}
 				{#if narrow.current}
@@ -659,6 +664,23 @@
 	.sheet {
 		display: none;
 	}
+	h1.here {
+		margin: 0;
+		font-size: inherit;
+	}
+	/* a wide screen says where you are by the lit sidebar; the heading stays
+	   for whoever reads the page without seeing it */
+	@media (min-width: 768px) {
+		h1.here {
+			display: block;
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+			white-space: nowrap;
+		}
+	}
 
 	@media (max-width: 767.98px) {
 		.frame {
@@ -672,8 +694,11 @@
 		header .brand {
 			display: flex;
 		}
+		/* as tall as the header, so what clips the bar's overflow sideways does
+		   not also cut a thumb's reach off its controls */
 		.bar {
 			flex: 0 1 auto;
+			align-self: stretch;
 			overflow: hidden;
 		}
 		/* where you are gives way first, down to its first letters; what the

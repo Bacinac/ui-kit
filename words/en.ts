@@ -9,6 +9,7 @@ export const en = {
 	'about.heading.what': 'What it actually does',
 	'about.heading.why': 'What sets it apart',
 	'about.revision': 'Revision',
+	'about.title': 'About',
 	'about.version': 'Version',
 	'about.year': 'Year',
 	'ai.apiKey': 'API key',

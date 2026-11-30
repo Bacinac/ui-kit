@@ -11,6 +11,7 @@ export const hr = {
 	'about.heading.what': 'Što stvarno radi',
 	'about.heading.why': 'Po čemu se razlikuje',
 	'about.revision': 'Revizija',
+	'about.title': 'O aplikaciji',
 	'about.version': 'Verzija',
 	'about.year': 'Godina',
 	'ai.apiKey': 'API ključ',

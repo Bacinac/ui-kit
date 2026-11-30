@@ -49,7 +49,9 @@ Frame
   bar), its `sections` in groups and the `Signature`; a top bar with what
   only the product says on every page (`bar`) and the account menu; on a phone
   the top bar names where you are, in the sidebar's word, and a bottom bar of the sections named in `tabs` (four, or five when one would be
-  left over) and a sheet for the rest. The page scrolls, not a box inside it.
+  left over) and a sheet for the rest. A product that names every page passes
+  its name as `title`: the top bar then says it instead, as the page's `h1`
+  (on a wide screen only for a screen reader). The page scrolls, not a box inside it.
   It says its top bar's height as `--shell-header`, measures its bottom bar into
   `--shell-bar-h`, says its top padding as `--shell-main-top`, and gives a page
   that fills the screen instead of scrolling the height it has as `--frame-room`
