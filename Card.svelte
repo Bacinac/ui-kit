@@ -78,6 +78,7 @@
 		gap: 0.6rem;
 		flex: 1;
 		min-width: 0;
+		min-height: var(--tap);
 		padding: 0;
 		border: none;
 		background: none;

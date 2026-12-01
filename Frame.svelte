@@ -558,8 +558,8 @@
 		display: grid;
 		flex-shrink: 0;
 		place-items: center;
-		width: 2rem;
-		height: 2rem;
+		width: max(2rem, var(--tap));
+		height: max(2rem, var(--tap));
 		border-radius: var(--radius-s);
 		color: var(--muted);
 	}
@@ -581,6 +581,7 @@
 		display: flex;
 		align-items: center;
 		gap: 0.5rem;
+		min-height: var(--tap);
 		padding: 0.25rem 0.7rem 0.25rem 0.25rem;
 		border: 1px solid var(--border);
 		border-radius: 999px;
