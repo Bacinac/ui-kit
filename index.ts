@@ -68,6 +68,7 @@ export { settle } from './settle';
 export { hold } from './hold';
 export { default as Heading } from './Heading.svelte';
 export { default as Frame } from './Frame.svelte';
+export { hereIn } from './Frame.svelte';
 export type { Section, Account, AccountItem } from './Frame.svelte';
 export { narrow } from './narrow.svelte';
 export { default as HelpIndex } from './HelpIndex.svelte';

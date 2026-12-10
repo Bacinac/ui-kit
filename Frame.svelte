@@ -25,6 +25,21 @@
 		onlogout?: () => void;
 		items?: AccountItem[];
 	};
+
+	export const isHere = (s: Section, pathname: string) =>
+		s.active ??
+		(s.href === '/' ? pathname === '/' : pathname === s.href || pathname.startsWith(s.href + '/'));
+
+	/** the section, or the part of one, that the address stands in, in the
+	 * sidebar's own word: no page names itself */
+	export function hereIn(
+		sections: Section[][],
+		pathname: string
+	): { label: string; section: boolean } | null {
+		const s = sections.flat().find((x) => isHere(x, pathname));
+		const c = s?.children?.find((x) => isHere(x, pathname));
+		return c ? { label: c.label, section: false } : s ? { label: s.label, section: true } : null;
+	}
 </script>
 
 <script lang="ts">
@@ -84,18 +99,11 @@
 	const MORE =
 		'<circle cx="5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.7" fill="currentColor" stroke="none"/>';
 
-	const on = (s: Section) =>
-		s.active ??
-		(s.href === '/' ? pathname === '/' : pathname === s.href || pathname.startsWith(s.href + '/'));
+	const on = (s: Section) => isHere(s, pathname);
 
 	const all = $derived(sections.flat());
-	// A phone has no sidebar to light, so its top bar says where you are, in the
-	// sidebar's own word: no page names itself.
-	const here = $derived.by(() => {
-		const s = all.find(on);
-		const c = s?.children?.find(on);
-		return c ? { label: c.label, section: false } : s ? { label: s.label, section: true } : null;
-	});
+	// A phone has no sidebar to light, so its top bar says where you are.
+	const here = $derived(hereIn(sections, pathname));
 	const tabbed = $derived.by(() => {
 		const order = tabs ?? all.map((s) => s.href);
 		return order
