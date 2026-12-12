@@ -2,6 +2,8 @@
 	export type Pick = {
 		key: string;
 		label: string;
+		/** the label a narrow row says instead: 24 h for 24 hours */
+		short?: string;
 		/** a fact about the thing behind the pill — how many, how long, what year */
 		note?: string;
 	};
@@ -15,6 +17,11 @@
 	// under a D-pad, where a tick box the size of a word is a target and a tick
 	// box the size of a tick is not.
 	//
+	// A choice of one stays one row. Where it does not fit it says each choice
+	// shorter — the pick's `short`, then as much of the word as there is room
+	// for — instead of breaking into two rows that read as two questions. A
+	// set chosen from in any number is a list, and takes the rows it needs.
+	//
 	// Choosing all of a set is a choice of its own, so `all` gives it one press
 	// instead of asking for eight.
 
@@ -24,6 +31,7 @@
 		many = false,
 		all = '',
 		disabled = false,
+		wrap = many,
 		face,
 		onpick
 	}: {
@@ -34,6 +42,8 @@
 		/** the label of the take-everything pill; absent means no such pill */
 		all?: string;
 		disabled?: boolean;
+		/** it takes the rows it needs; unset, only a set of many does */
+		wrap?: boolean;
 		/** a pill that shows more than its word — a sign, a dot for something
 		 *  live behind it; the label stays what a screen reader says */
 		face?: Snippet<[Pick]>;
@@ -45,6 +55,35 @@
 
 	let every = $derived(picks.length > 0 && chosen.length === picks.length);
 
+	let row = $state<HTMLElement>();
+	// the width the full labels asked for when they last did not fit; the row
+	// goes back to them only once it has that much, or it would flip for ever
+	let need = $state(0);
+	let room = $state(0);
+	const tight = $derived(!wrap && need > room);
+
+	const said = $derived(picks.map((p) => p.label).join('\n'));
+	$effect(() => {
+		void said;
+		need = 0;
+	});
+	$effect(() => {
+		if (!row || wrap) return;
+		const seen = new ResizeObserver(() => {
+			if (!row) return;
+			room = row.clientWidth;
+			if (!tight && row.scrollWidth > row.clientWidth) need = row.scrollWidth;
+		});
+		seen.observe(row);
+		return () => seen.disconnect();
+	});
+	// labels that changed are measured once drawn
+	$effect(() => {
+		if (!row || wrap || need) return;
+		room = row.clientWidth;
+		if (row.scrollWidth > row.clientWidth) need = row.scrollWidth;
+	});
+
 	function press(key: string) {
 		if (!many) chosen = [key];
 		else chosen = chosen.includes(key) ? chosen.filter((k) => k !== key) : [...chosen, key];
@@ -52,7 +91,7 @@
 	}
 </script>
 
-<div class="picks">
+<div class="picks" class:wrap class:tight bind:this={row}>
 	{#if many && all}
 		<button
 			type="button"
@@ -70,11 +109,12 @@
 			class="pick"
 			class:on={chosen.includes(pick.key)}
 			aria-pressed={many ? chosen.includes(pick.key) : undefined}
-			aria-label={face ? pick.label : undefined}
+			aria-label={face || tight ? pick.label : undefined}
+			title={tight && !face ? pick.label : undefined}
 			{disabled}
 			onclick={() => press(pick.key)}
 		>
-			{#if face}{@render face(pick)}{:else}{pick.label}{/if}{#if pick.note}<span class="note">{pick.note}</span>{/if}
+			{#if face}{@render face(pick)}{:else}<span class="word">{tight ? (pick.short ?? pick.label) : pick.label}</span>{/if}{#if pick.note}<span class="note">{pick.note}</span>{/if}
 		</button>
 	{/each}
 </div>
@@ -82,10 +122,16 @@
 <style>
 	.picks {
 		display: flex;
-		flex-wrap: wrap;
 		gap: 0.4rem;
+		min-width: 0;
+		max-width: 100%;
+	}
+	.picks.wrap {
+		flex-wrap: wrap;
 	}
 	.pick {
+		flex: none;
+		white-space: nowrap;
 		display: inline-flex;
 		align-items: baseline;
 		gap: 0.4rem;
@@ -112,7 +158,21 @@
 		border-color: var(--accent);
 		color: var(--bg);
 	}
+	.tight {
+		gap: 0.25rem;
+	}
+	.tight .pick {
+		flex: 0 1 auto;
+		min-width: 2.5rem;
+		padding-inline: 0.6rem;
+	}
+	.tight .word {
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
 	.note {
+		flex: none;
 		font-size: 0.82em;
 		opacity: 0.7;
 	}

@@ -53,6 +53,7 @@ export const en = {
 	'help.notFound': 'Article not found.',
 	'help.title': 'Help',
 	'letters.label': 'Letters',
+	'menu.more': 'More',
 	'runtime.hours': '{h} h',
 	'runtime.minutes': '{m} min',
 	'settings.bool.off': 'Off',

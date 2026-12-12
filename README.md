@@ -35,6 +35,10 @@ Ground
   reader can say: words on its face, or `aria-label` (`label` on `Button`)
   when the face is a sign. A surface drawn on with the pointer says
   `role="presentation"` instead. Every product's check runs it over its `src`
+  With `--controls` it also refuses a `select` or an `input` written out by
+  hand outside the kit, naming the kit control that is it; a slider, a file,
+  a colour and a hidden field have none and pass. A product turns the flag on
+  once its pages are swept
 - `type.mjs` — every size of text is one of the seven steps: a size written
   out below 2rem, or Tailwind's in-between `text-sm`/`base`/`lg`/`3xl`, fails.
   Every product's check runs it over its `src`
@@ -94,13 +98,38 @@ Help
 Controls
 - `Button` (`tone`, `size="small"`, `href`, `square` for a sign with a `label`), `ArmedButton` — the one confirm for
   what does not come back
-- `Picks` — the one row of choices, one or many
-- `Field` — a labelled control: its own input (`value`, `type`), or a label and
-  hint around a control handed to it
+- `Picks` — the one row of choices, one or many. A choice of one never
+  breaks into two rows: where it does not fit it says each pick's `short`,
+  then as much of the word as there is room for. A set of many is a list and
+  wraps
+- `Input` — the one box that is typed into (`type`, `chars` or `wide`), named
+  by `label` when no label stands over it; `onchange` for a box that acts
+  without a Save
+- `Select` — one of a list too long for `Picks`, over the browser's own
+  select: `options` already worded and ordered, `placeholder` or `none`,
+  `onchange`
+- `Field` — a labelled control: its own `Input` (`value`, `type`), or a label
+  and hint around a control handed to it
+- `OpenForm` — a form that is a button until it is wanted: the fields in one
+  row, Save at the end of it (open only when `dirty` and not `blocked`),
+  Cancel and Escape; it closes unless `onsave` answers `false`
 - `SaveButton` — the one Save: open only when `dirty` and not `saving`;
   `SaveBar` carries it at the foot of a settings form
 - `Toggle` — on or off, for what takes effect the moment it is flipped
 - `Tabs`, `SearchBox`, `SettingField`, `Chips`, `SaveBar`
+- `Row` — one thing in a list, on one line: `name`, its `state`, the one
+  `value` touched often, a `menu` for the rest; what is set once is inside
+  and opens when the line is pressed
+- `State` — the mark a row hangs its state on, in one vocabulary: nothing
+  when the thing works, `active` (the accent, or the thing's own `color`),
+  `attention` with a word (`--warn`), `fault` with its reason (`--danger`),
+  `off` for what is expected to be away (`--faint` if the product has one,
+  else `--muted`)
+- `Menu` — what is done to a row seldom, behind one mark. An item marked
+  `danger` is drawn like the others until pressed, then asks once in red
+- `Pairs` — label and value side by side, for what is known about a thing
+- `Card` — the surface a panel sits on; one that folds (`collapsible`) is
+  folded until `open` says otherwise
 - `Tag` — the pill a list hangs a fact or a state on (`tone`, `onpicture`,
   `dashed`), or a kind of thing (`kind`, painted by the palette's
   `--kind-<name>`)

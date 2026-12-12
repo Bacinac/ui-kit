@@ -8,9 +8,16 @@
 //
 // Read from the parsed tree, not the text: `node names.mjs <dir>` lists every
 // unnamed one and fails.
+//
+// With `--controls` it also refuses a select or an input a page wrote out by
+// hand, outside the kit: the kit's `Select`, `Input`, `Field`, `Toggle` and
+// `Picks` are those controls, and a hand-made one is where their look and
+// their names drift. A slider, a file, a colour and a hidden field have no
+// kit control and pass. A product turns the flag on once its pages are swept.
 
 import { readFileSync, readdirSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { dirname, join, relative, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { parse } from 'svelte/compiler';
 
 const WORD = /[\p{L}\p{N}]/u;
@@ -112,6 +119,32 @@ export function unnamed(source) {
 	return found;
 }
 
+const UNDRAWN = new Set(['range', 'file', 'color', 'hidden']);
+const INSTEAD = { checkbox: 'Toggle or Picks', radio: 'Picks' };
+
+/** Every select and input written out by hand, with the kit control that is it. */
+export function handmade(source) {
+	const found = [];
+	const visit = (fragment) => {
+		for (const node of fragment?.nodes ?? []) {
+			if (node.type === 'RegularElement' && (node.name === 'select' || node.name === 'input')) {
+				const type = attribute(node, 'type')?.value;
+				const kind = Array.isArray(type) && type.length === 1 ? type[0].data : undefined;
+				if (node.name === 'select' || !UNDRAWN.has(kind)) {
+					found.push({
+						name: node.name,
+						line: source.slice(0, node.start).split('\n').length,
+						instead: node.name === 'select' ? 'Select' : (INSTEAD[kind] ?? 'Input or Field')
+					});
+				}
+			}
+			children(node).forEach(visit);
+		}
+	};
+	visit(parse(source, { modern: true }).fragment);
+	return found;
+}
+
 function* svelteFiles(dir) {
 	for (const entry of readdirSync(dir, { withFileTypes: true })) {
 		const path = join(dir, entry.name);
@@ -124,17 +157,37 @@ function* svelteFiles(dir) {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-	const root = process.argv[2] ?? 'src';
+	const args = process.argv.slice(2);
+	const controls = args.includes('--controls');
+	const root = args.find((a) => !a.startsWith('--')) ?? 'src';
+	const kit = dirname(fileURLToPath(import.meta.url)) + sep;
 	const off = [];
+	const made = [];
 	for (const path of svelteFiles(root)) {
-		for (const { name, line } of unnamed(readFileSync(path, 'utf8'))) {
-			off.push(`${relative(process.cwd(), path)}:${line}: <${name}> has no name to say`);
+		const source = readFileSync(path, 'utf8');
+		const where = relative(process.cwd(), path);
+		for (const { name, line } of unnamed(source)) {
+			off.push(`${where}:${line}: <${name}> has no name to say`);
+		}
+		// the kit is where these controls are drawn
+		if (controls && !resolve(path).startsWith(kit)) {
+			for (const { name, line, instead } of handmade(source)) {
+				made.push(`${where}:${line}: <${name}> written by hand, the kit's ${instead} is this control`);
+			}
 		}
 	}
 	if (off.length) {
 		console.error(off.join('\n'));
 		console.error('a button whose face is a sign takes aria-label (label= on Button), in words from i18n');
-		process.exit(1);
 	}
-	console.log('names: every button says what it is');
+	if (made.length) {
+		console.error(made.join('\n'));
+		console.error(`${made.length} controls written by hand: a select or an input is drawn by the kit, never by a page`);
+	}
+	if (off.length || made.length) process.exit(1);
+	console.log(
+		controls
+			? 'names: every button says what it is, and every select and input is the kit\'s'
+			: 'names: every button says what it is'
+	);
 }

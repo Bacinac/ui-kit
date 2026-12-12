@@ -55,6 +55,7 @@ export const hr = {
 	'help.notFound': 'Članak nije pronađen.',
 	'help.title': 'Pomoć',
 	'letters.label': 'Slova',
+	'menu.more': 'Više',
 	'runtime.hours': '{h} h',
 	'runtime.minutes': '{m} min',
 	'settings.bool.off': 'Isključeno',

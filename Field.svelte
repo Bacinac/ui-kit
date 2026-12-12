@@ -5,6 +5,8 @@
 	// get one. Given a control of its own — a select, a number, a row of
 	// choices — it is the same label and hint around that instead.
 	import type { Snippet } from 'svelte';
+	import type { ComponentProps } from 'svelte';
+	import Input from './Input.svelte';
 
 	let {
 		id,
@@ -21,8 +23,8 @@
 		label?: string;
 		/** a line under the control: what the value means, what it is for */
 		hint?: string;
-		value?: string;
-		type?: 'text' | 'password';
+		value?: string | number | null;
+		type?: ComponentProps<typeof Input>['type'];
 		autocomplete?: import('svelte/elements').FullAutoFill;
 		placeholder?: string;
 		children?: Snippet;
@@ -35,10 +37,8 @@
 	{/if}
 	{#if children}
 		{@render children()}
-	{:else if type === 'password'}
-		<input {id} type="password" bind:value {autocomplete} {placeholder} />
 	{:else}
-		<input {id} type="text" bind:value {autocomplete} {placeholder} />
+		<Input {id} {type} bind:value {autocomplete} {placeholder} wide />
 	{/if}
 	{#if hint}<p class="hint">{hint}</p>{/if}
 </div>
@@ -54,9 +54,6 @@
 	.label {
 		font-size: var(--fs-s);
 		color: var(--muted);
-	}
-	input {
-		width: 100%;
 	}
 	.hint {
 		margin: 0;

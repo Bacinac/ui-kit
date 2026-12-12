@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { unnamed } from "./names.mjs";
+import { handmade, unnamed } from "./names.mjs";
 
 const lines = (source) => unnamed(source).map((one) => one.line);
 
@@ -35,4 +35,16 @@ test("a clicked element is a button, and a component that draws its own face is 
 
 test("a surface drawn on with the pointer steps out of the tree instead of taking a name", () => {
   assert.deepEqual(lines(`<svg role="presentation" onclick={draw}></svg>\n<svg onclick={draw}></svg>`), [2]);
+});
+
+test("a select or an input written by hand is named with the kit control that is it", () => {
+  const made = (source) => handmade(source).map((one) => `${one.line} ${one.instead}`);
+  assert.deepEqual(made(`<select bind:value={a}><option>x</option></select>\n<Select options={o} />`), ["1 Select"]);
+  assert.deepEqual(made(`<input bind:value={a} />\n<input type="number" />\n<Input />`), ["1 Input or Field", "2 Input or Field"]);
+  assert.deepEqual(made(`<input type="checkbox" />\n<input type="radio" />`), ["1 Toggle or Picks", "2 Picks"]);
+  assert.deepEqual(made(`{#if a}<label><input type={kind} /></label>{/if}`), ["1 Input or Field"]);
+});
+
+test("a slider, a file, a colour and a hidden field have no kit control and pass", () => {
+  assert.deepEqual(handmade(`<input type="range" />\n<input type="file" />\n<input type="color" />\n<input type="hidden" />`), []);
 });
