@@ -15,6 +15,7 @@
 		value,
 		menu,
 		open = $bindable(false),
+		plain = false,
 		ontoggle,
 		children
 	}: {
@@ -29,6 +30,8 @@
 		/** what is done to it seldom; removing is one of these, marked `danger` */
 		menu?: MenuItem[];
 		open?: boolean;
+		/** no sign that it opens: a list where every line opens the same way */
+		plain?: boolean;
 		/** told what the person chose, for a list that keeps one row open */
 		ontoggle?: (open: boolean) => void;
 		/** what opens under the line; without it the row does not open */
@@ -46,11 +49,11 @@
 	{#if mark}{@render mark()}{/if}
 {/snippet}
 
-<div class="row" class:open>
+<div class="row" class:open class:plain>
 	<div class="line">
 		{#if children}
 			<button type="button" class="head" aria-expanded={open} onclick={toggle}>
-				<span class="caret" class:down={open} aria-hidden="true">›</span>
+				{#if !plain}<span class="caret" class:down={open} aria-hidden="true">›</span>{/if}
 				{@render face()}
 			</button>
 		{:else}
@@ -127,6 +130,9 @@
 		gap: 0.5rem;
 		max-width: 60%;
 		font-size: var(--fs-m);
+	}
+	.plain .inside {
+		padding-left: 0;
 	}
 	.inside {
 		display: flex;

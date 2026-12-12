@@ -32,6 +32,7 @@
 		all = '',
 		disabled = false,
 		wrap = many,
+		small = false,
 		face,
 		onpick
 	}: {
@@ -44,6 +45,9 @@
 		disabled?: boolean;
 		/** it takes the rows it needs; unset, only a set of many does */
 		wrap?: boolean;
+		/** a choice that only tunes what is already shown, a chart's range, and
+		 *  must not weigh as much as the thing itself */
+		small?: boolean;
 		/** a pill that shows more than its word — a sign, a dot for something
 		 *  live behind it; the label stays what a screen reader says */
 		face?: Snippet<[Pick]>;
@@ -91,7 +95,7 @@
 	}
 </script>
 
-<div class="picks" class:wrap class:tight bind:this={row}>
+<div class="picks" class:wrap class:tight class:small bind:this={row}>
 	{#if many && all}
 		<button
 			type="button"
@@ -157,6 +161,13 @@
 		background: var(--accent);
 		border-color: var(--accent);
 		color: var(--bg);
+	}
+	.small {
+		gap: 0.2rem;
+	}
+	.small .pick {
+		padding: 0.1rem 0.5rem;
+		font-size: var(--fs-s);
 	}
 	.tight {
 		gap: 0.25rem;
