@@ -17,6 +17,7 @@
 		min,
 		max,
 		step,
+		maxlength,
 		chars,
 		wide = false,
 		disabled = false,
@@ -33,6 +34,8 @@
 		min?: number | string;
 		max?: number | string;
 		step?: number | string;
+		/** the most characters the thing it is for takes */
+		maxlength?: number;
 		/** how many characters it is for; unset, the browser's own width */
 		chars?: number;
 		/** as wide as what it stands in */
@@ -55,6 +58,7 @@
 	{min}
 	{max}
 	{step}
+	{maxlength}
 	{disabled}
 	class:wide
 	style:width={chars && !wide ? `calc(${chars}ch + 1.6rem)` : undefined}

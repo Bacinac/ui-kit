@@ -3,6 +3,8 @@
 		value: string;
 		label: string;
 		disabled?: boolean;
+		/** the heading it stands under; options of one group follow one another */
+		group?: string;
 	};
 </script>
 
@@ -44,6 +46,16 @@
 	const stray = $derived(
 		value !== '' && !options.some((o) => o.value === value) ? value : undefined
 	);
+
+	// runs of options under the same heading, in the order they were handed over
+	const runs = $derived(
+		options.reduce<{ group?: string; options: Option[] }[]>((all, option) => {
+			const last = all.at(-1);
+			if (last && last.group === option.group) last.options.push(option);
+			else all.push({ group: option.group, options: [option] });
+			return all;
+		}, [])
+	);
 </script>
 
 <select
@@ -60,8 +72,17 @@
 		<option value="" disabled>{placeholder}</option>
 	{/if}
 	{#if stray !== undefined}<option value={stray}>{stray}</option>{/if}
-	{#each options as option (option.value)}
-		<option value={option.value} disabled={option.disabled}>{option.label}</option>
+	{#snippet listed(list: Option[])}
+		{#each list as option (option.value)}
+			<option value={option.value} disabled={option.disabled}>{option.label}</option>
+		{/each}
+	{/snippet}
+	{#each runs as run, i (i)}
+		{#if run.group === undefined}
+			{@render listed(run.options)}
+		{:else}
+			<optgroup label={run.group}>{@render listed(run.options)}</optgroup>
+		{/if}
 	{/each}
 </select>
 
