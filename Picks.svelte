@@ -166,7 +166,7 @@
 		gap: 0.2rem;
 	}
 	.small .pick {
-		padding: 0.1rem 0.5rem;
+		padding-inline: 0.5rem;
 		font-size: var(--fs-s);
 	}
 	.tight {

@@ -24,9 +24,9 @@ Ground
 - `tokens.css` — shape, type scale, the one face (`--font-sans`, which a
   Tailwind product takes through its own utilities), what is laid over a
   picture, shadows. The palette is not here: the product defines it
-  (below). Seven text sizes (`--fs-2xs` … `--fs-2xl`) and no other. `--tap`
-  is what a finger needs: 0 with a pointer, 2.75rem on a phone-wide or
-  touched screen, where `--fs-2xs` also rises to `--fs-xs`; every kit control
+  (below). Text sizes `--fs-2xs` … `--fs-2xl` and no other, none below
+  12px (`--fs-2xs` is `--fs-xs`). `--tap` is what a control is hit by: 2rem
+  with a pointer, 2.75rem on a phone-wide or touched screen; every kit control
   grows its own box to it
 - `base.css` — document defaults: body, links, fields (what is typed into —
   not sliders, tick boxes or pickers), tables, `.fields`, `.action-row`, `.muted`,

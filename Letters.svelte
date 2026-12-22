@@ -104,9 +104,11 @@
 	.letters button {
 		display: grid;
 		place-items: center;
-		width: 1.5rem;
-		min-height: 1.15rem;
-		flex: 1 1 0;
+		width: var(--tap);
+		/* a letter is as tall as a control while the rail fits the window, and
+		   gives way only when the wall holds more letters than that */
+		flex: 0 1 var(--tap);
+		min-height: 1rem;
 		padding: 0;
 		border: none;
 		border-radius: 6px;
@@ -138,12 +140,5 @@
 		font-weight: 700;
 		box-shadow: var(--shadow-m);
 		pointer-events: none;
-	}
-	@media (max-width: 700px) {
-		.letters button {
-			width: 1.3rem;
-			min-height: 1rem;
-			font-size: var(--fs-xs);
-		}
 	}
 </style>

@@ -198,8 +198,8 @@
 	}
 	.close {
 		flex: none;
-		width: 2rem;
-		height: 2rem;
+		width: var(--tap);
+		height: var(--tap);
 		border: none;
 		border-radius: var(--radius-s);
 		background: color-mix(in srgb, var(--surface) 70%, transparent);
