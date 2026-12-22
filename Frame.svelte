@@ -432,6 +432,9 @@
 	}
 	aside nav a,
 	.sheet a {
+		display: flex;
+		align-items: center;
+		min-height: var(--tap);
 		padding: 0.5rem 0.75rem;
 		border-radius: 6px;
 		color: var(--muted);

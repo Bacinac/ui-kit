@@ -31,6 +31,7 @@
 		border-left-width: 4px;
 		border-radius: 8px;
 		padding: 0.7rem 1rem;
+		min-height: var(--tap);
 		cursor: pointer;
 		box-shadow: var(--shadow-m);
 	}
