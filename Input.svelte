@@ -18,8 +18,10 @@
 		max,
 		step,
 		maxlength,
+		list,
 		chars,
 		wide = false,
+		mono = false,
 		disabled = false,
 		onchange,
 		onkeydown
@@ -36,10 +38,14 @@
 		step?: number | string;
 		/** the most characters the thing it is for takes */
 		maxlength?: number;
+		/** the id of a datalist whose entries it suggests */
+		list?: string;
 		/** how many characters it is for; unset, the browser's own width */
 		chars?: number;
 		/** as wide as what it stands in */
 		wide?: boolean;
+		/** a value read character by character: a host name, an address, a key */
+		mono?: boolean;
 		disabled?: boolean;
 		/** told the value once it is entered, for a box that acts rather than
 		 *  waiting for a Save */
@@ -59,8 +65,10 @@
 	{max}
 	{step}
 	{maxlength}
+	{list}
 	{disabled}
 	class:wide
+	class:mono
 	style:width={chars && !wide ? `calc(${chars}ch + 1.6rem)` : undefined}
 	onchange={(e) => onchange?.(e.currentTarget.value)}
 	{onkeydown}
@@ -73,6 +81,9 @@
 	}
 	.wide {
 		width: 100%;
+	}
+	.mono {
+		font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 	}
 	input:disabled {
 		opacity: 0.55;

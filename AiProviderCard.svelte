@@ -35,7 +35,9 @@
 	import Button from './Button.svelte';
 	import Card from './Card.svelte';
 	import Field from './Field.svelte';
+	import Input from './Input.svelte';
 	import SaveButton from './SaveButton.svelte';
+	import Select from './Select.svelte';
 	import Tag from './Tag.svelte';
 	import Toggle from './Toggle.svelte';
 	import { dialog } from './dialogs.svelte';
@@ -177,12 +179,15 @@
 	{/snippet}
 
 	<Field label={t('ai.apiKey')} hint={stored ? t('ai.apiKeyStored', { key: stored.api_key_masked }) : t('ai.apiKeyHint')}>
-		<input
+		<Input
 			type="password"
 			autocomplete="off"
 			bind:value={apiKey}
 			onchange={() => apiKey.trim() && loadModels()}
 			placeholder={stored ? stored.api_key_masked : meta.placeholder}
+			label={t('ai.apiKey')}
+			mono
+			wide
 		/>
 	</Field>
 	{#if meta.keyUrl}
@@ -202,18 +207,27 @@
 			label={role.label}
 			hint={models !== null && chosen[role.key] && !listed(role.key) ? t('ai.modelUnavailableHint') : role.hint}
 		>
-			<select bind:value={chosen[role.key]} disabled={models === null}>
-				{#if !chosen[role.key]}
-					<option value="" disabled>{t('ai.modelPick')}</option>
-				{:else if !listed(role.key)}
-					<option value={chosen[role.key]}>
-						{models === null ? chosen[role.key] : `${chosen[role.key]} · ${t('ai.modelUnavailable')}`}
-					</option>
-				{/if}
-				{#each offered(role.key) as m (m.id)}
-					<option value={m.id}>{m.label}</option>
-				{/each}
-			</select>
+			<Select
+				bind:value={chosen[role.key]}
+				disabled={models === null}
+				label={role.label}
+				placeholder={t('ai.modelPick')}
+				wide
+				options={[
+					...(chosen[role.key] && !listed(role.key)
+						? [
+								{
+									value: chosen[role.key],
+									label:
+										models === null
+											? chosen[role.key]
+											: `${chosen[role.key]} · ${t('ai.modelUnavailable')}`
+								}
+							]
+						: []),
+					...offered(role.key).map((m) => ({ value: m.id, label: m.label }))
+				]}
+			/>
 		</Field>
 	{/each}
 
@@ -251,13 +265,6 @@
 </Card>
 
 <style>
-	input,
-	select {
-		width: 100%;
-	}
-	input {
-		font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-	}
 	.key-link {
 		align-self: flex-start;
 		margin-top: -0.6rem;
