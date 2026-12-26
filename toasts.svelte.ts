@@ -1,5 +1,5 @@
 export type ToastKind = 'success' | 'error' | 'info';
-export type Toast = { id: number; kind: ToastKind; text: string };
+export interface Toast { id: number; kind: ToastKind; text: string }
 
 let nextId = 1;
 
@@ -9,7 +9,7 @@ class ToastStore {
 	show(kind: ToastKind, text: string, timeoutMs = 4500) {
 		const id = nextId++;
 		this.toasts = [...this.toasts, { id, kind, text }];
-		setTimeout(() => this.dismiss(id), timeoutMs);
+		setTimeout(() => { this.dismiss(id); }, timeoutMs);
 	}
 
 	success(text: string) {

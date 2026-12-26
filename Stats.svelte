@@ -4,13 +4,13 @@
 	 * be shown is a way in, and one that names nothing they could look at is
 	 * just a number. `detail` is what the number is made of — how many of the
 	 * cameras are on, how many of the faces have a name — read under it. */
-	export type Stat = {
+	export interface Stat {
 		label: string;
 		value: number | string;
 		tone?: 'ok' | 'warn' | 'err';
 		href?: string;
 		detail?: string;
-	};
+	}
 </script>
 
 <script lang="ts">

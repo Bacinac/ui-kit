@@ -13,7 +13,7 @@
 
 <div class="help">
 	{#each GROUPS as g (g)}
-		{@const items = help.articles.filter((a) => a.group === g)}
+		{const items = $derived(help.articles.filter((a) => a.group === g))}
 		{#if items.length > 0}
 			<section>
 				<Heading label={t(`help.group.${g}`)} />

@@ -1,5 +1,5 @@
 <script lang="ts" module>
-	export type MenuItem = {
+	export interface MenuItem {
 		label: string;
 		onpick?: () => void;
 		/** a way somewhere rather than a thing done */
@@ -8,7 +8,7 @@
 		    until pressed; then it asks once, in red, and the second press does it */
 		danger?: boolean;
 		disabled?: boolean;
-	};
+	}
 </script>
 
 <script lang="ts">
@@ -17,6 +17,7 @@
 	// here too, and is not red until it is asked for: a red button on every row
 	// says every row is in trouble.
 
+	import { on } from 'svelte/events';
 	import { t } from './i18n.svelte';
 	import { layer } from './layers';
 
@@ -65,9 +66,9 @@
 				root?.querySelector('button')?.focus();
 			}
 		};
-		window.addEventListener('keydown', key, true);
+		const off = on(window, 'keydown', key, { capture: true });
 		return () => {
-			window.removeEventListener('keydown', key, true);
+			off();
 			mine.drop();
 		};
 	});
@@ -117,12 +118,14 @@
 		aria-label={label ?? t('menu.more')}
 		aria-haspopup="menu"
 		aria-expanded={open}
-		onclick={() => (open ? close() : (open = true))}
+		onclick={() => {
+			if (open) close();
+			else open = true;
+		}}
 	>
 		<span class="dots" aria-hidden="true">⋯</span>
 	</button>
 	{#if open}
-		<!-- svelte-ignore a11y_no_static_element_interactions -->
 		<span class="list" class:up role="menu" tabindex="-1" bind:this={list} onkeydown={walk}>
 			{#each items as item (item.label)}
 				{#if item.href}
@@ -133,7 +136,7 @@
 						role="menuitem"
 						class:armed={armed === item.label}
 						disabled={item.disabled}
-						onclick={() => pick(item)}
+						onclick={() => { pick(item); }}
 					>
 						{armed === item.label ? `${item.label}: ${t('common.confirm')}` : item.label}
 					</button>

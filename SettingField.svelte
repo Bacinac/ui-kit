@@ -3,14 +3,14 @@
 	   module's own Setting type carries extra fields (grouping, mode scope); a
 	   structural type means those ride along without the package having to know
 	   they exist. */
-	export type FieldSetting = {
+	export interface FieldSetting {
 		key: string;
 		label: string;
 		kind: string; // text | bool | select | number | list
 		secret?: boolean;
 		options?: string[];
 		is_set?: boolean | null;
-	};
+	}
 </script>
 
 <script lang="ts">
@@ -62,7 +62,7 @@
 		<span class="label">{t(`field.${setting.label}`)}</span>
 		<Picks
 			picks={offered.map((c) => ({ key: c.value, label: c.label }))}
-			bind:chosen={() => listed, (next) => (value = next.join(','))}
+			bind:chosen={() => listed, (next: string[]) => (value = next.join(','))}
 			many
 		/>
 	</div>
@@ -70,7 +70,7 @@
 	<Chips
 		id={setting.key}
 		label={t(`field.${setting.label}`)}
-		bind:values={() => listed, (next) => (value = next.join(','))}
+		bind:values={() => listed, (next: string[]) => (value = next.join(','))}
 	/>
 {:else}
 <div class="row">
@@ -105,7 +105,7 @@
 		     is deliberately not the field's, so nothing has a label to match. -->
 		<input
 			id={setting.key}
-			name={`s-${setting.key}`}
+			name="s-{setting.key}"
 			type="password"
 			bind:value
 			placeholder={setting.is_set ? t('settings.secretSet') : t('settings.secretUnset')}

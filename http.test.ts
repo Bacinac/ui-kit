@@ -22,9 +22,13 @@ afterEach(() => {
 describe('send', () => {
 	it('ends an unanswered request at its deadline, saying so', async () => {
 		vi.stubGlobal('fetch', (_url: string, init: RequestInit) =>
-			new Promise((_, reject) =>
-				init.signal!.addEventListener('abort', () => reject(init.signal!.reason))
-			)
+			new Promise((_, reject) => {
+				const { signal } = init;
+				if (!signal) throw new Error('the request carries no signal');
+				signal.onabort = () => {
+					reject(signal.reason instanceof Error ? signal.reason : new Error('aborted'));
+				};
+			})
 		);
 		const e = await send('/api/x', { deadlineMs: 5 }).catch((e: unknown) => e);
 		expect(e).toBeInstanceOf(ApiError);
@@ -83,7 +87,7 @@ describe('request', () => {
 		await request('/api/x');
 		expect(toast).toHaveBeenLastCalledWith('no such album');
 		vi.stubGlobal('fetch', () => Promise.reject(new TypeError('Failed to fetch')));
-		vi.spyOn(console, 'error').mockImplementation(() => {});
+		vi.spyOn(console, 'error').mockImplementation(() => undefined);
 		await request('/api/x');
 		expect(toast).toHaveBeenLastCalledWith(t('common.unreachable'));
 	});

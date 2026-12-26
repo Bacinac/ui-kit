@@ -13,7 +13,7 @@ describe('words the server hands over after the boot', () => {
 	});
 
 	it('may not say a registered word again', () => {
-		expect(() => i18n.extend({ hr: { 'engine.own': 'Drugi' }, en: {} })).toThrow(/already said/);
+		expect(() => { i18n.extend({ hr: { 'engine.own': 'Drugi' }, en: {} }); }).toThrow(/already said/);
 		expect(t('engine.own')).toBe('Vlastiti');
 	});
 });

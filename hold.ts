@@ -1,4 +1,5 @@
 import type { Action } from 'svelte/action';
+import { on } from 'svelte/events';
 
 const HOLD_MS = 550;
 const DRIFT_PX = 10;
@@ -45,26 +46,22 @@ export const hold: Action<HTMLElement, (() => void) | undefined> = (node, handle
 		fire();
 	};
 
-	node.addEventListener('pointerdown', down);
-	node.addEventListener('pointermove', move);
-	node.addEventListener('pointerup', cancel);
-	node.addEventListener('pointercancel', cancel);
-	node.addEventListener('pointerleave', cancel);
-	node.addEventListener('click', click, true);
-	node.addEventListener('contextmenu', menu);
+	const off = [
+		on(node, 'pointerdown', down),
+		on(node, 'pointermove', move),
+		on(node, 'pointerup', cancel),
+		on(node, 'pointercancel', cancel),
+		on(node, 'pointerleave', cancel),
+		on(node, 'click', click, { capture: true }),
+		on(node, 'contextmenu', menu)
+	];
 	return {
 		update(next) {
 			fire = next;
 		},
 		destroy() {
 			cancel();
-			node.removeEventListener('pointerdown', down);
-			node.removeEventListener('pointermove', move);
-			node.removeEventListener('pointerup', cancel);
-			node.removeEventListener('pointercancel', cancel);
-			node.removeEventListener('pointerleave', cancel);
-			node.removeEventListener('click', click, true);
-			node.removeEventListener('contextmenu', menu);
+			for (const stop of off) stop();
 		}
 	};
 };

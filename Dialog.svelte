@@ -5,6 +5,7 @@
 	// inside, so Tab walked out of the window into the page behind it.
 
 	import { onMount, type Snippet } from 'svelte';
+	import { on } from 'svelte/events';
 	import { t } from './i18n.svelte';
 	import { holdScroll, layer } from './layers';
 
@@ -40,7 +41,7 @@
 		'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 	onMount(() => {
-		const here = layer(() => (onescape ?? onclose)());
+		const here = layer(() => { (onescape ?? onclose)(); });
 		const before = document.activeElement as HTMLElement | null;
 		const release = holdScroll();
 		panel?.focus();
@@ -63,13 +64,13 @@
 				panel.focus();
 			} else if (!panel.contains(at) || (event.shiftKey ? at === stops[0] || at === panel : at === stops.at(-1))) {
 				event.preventDefault();
-				(event.shiftKey ? stops.at(-1)! : stops[0]).focus();
+				(event.shiftKey ? stops.at(-1) : stops[0])?.focus();
 			}
 		}
 
-		window.addEventListener('keydown', key, true);
+		const off = on(window, 'keydown', key, { capture: true });
 		return () => {
-			window.removeEventListener('keydown', key, true);
+			off();
 			here.drop();
 			release();
 			before?.focus();

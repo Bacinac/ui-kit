@@ -19,7 +19,7 @@ export class Latest {
 	}
 }
 
-export type Asking = {
+export interface Asking {
 	/** statuses that are an answer rather than a failure — a scan already
 	 *  running, a title already on the shelf. The handler is given the body and
 	 *  the call still returns null, because it did not do what was asked. */
@@ -29,7 +29,7 @@ export type Asking = {
 	 *  instead of the toast. It is handed the sentence the toast would have said;
 	 *  status 0 is a server that did not answer. */
 	failed?: (detail: string, status: number) => void;
-};
+}
 
 /** A request that did not do what was asked. The message is the one a reader is
  *  shown; `detail` is the backend's own sentence, empty when it gave none, and
@@ -88,7 +88,7 @@ function detailOf(body: Record<string, unknown>): string {
 	// that is "[object Object]"
 	if (Array.isArray(detail)) {
 		return detail
-			.map((d) => (d as { msg?: string })?.msg)
+			.map((d) => (d as { msg?: string } | null)?.msg)
 			.filter(Boolean)
 			.join('; ');
 	}
@@ -100,24 +100,33 @@ function refusedWith(body: Record<string, unknown>, status: number): ApiError {
 	return new ApiError(status, detail || t('common.failed', { status }), detail);
 }
 
-async function bodyOf(resp: Response): Promise<Record<string, unknown> | null> {
+/** What the backend said, as it parses: `{}` for no body, null for one that is not JSON. */
+async function bodyOf(resp: Response): Promise<unknown> {
 	const text = await resp.text();
 	if (!text) return {};
 	try {
-		return JSON.parse(text);
+		return JSON.parse(text) as unknown;
 	} catch {
 		return null;
 	}
 }
 
+/** A refusal's body as the object its fields are read from. */
+function fields(body: unknown): Record<string, unknown> {
+	return body !== null && typeof body === 'object' ? (body as Record<string, unknown>) : {};
+}
+
 // A superseded question is never answered: the promise stays pending and the
 // caller's code after the await simply does not run, so no page needs a token
 // of its own to keep a late answer off the screen.
-const never = <T>() => new Promise<T>(() => {});
+const never = <T>() =>
+	new Promise<T>(() => {
+		// neither resolved nor rejected
+	});
 
 /** Why the backend refused, read from its answer. */
 export async function refusal(resp: Response): Promise<ApiError> {
-	return refusedWith((await bodyOf(resp).catch(() => null)) ?? {}, resp.status);
+	return refusedWith(fields(await bodyOf(resp).catch(() => null)), resp.status);
 }
 
 function refused(asking: Asking, error: ApiError): null {
@@ -134,7 +143,7 @@ async function asked<T>(
 ): Promise<T | null> {
 	const latest = asking.latest?.next();
 	const signal = latest ?? init.signal ?? undefined;
-	const gone = () => Boolean(latest?.aborted || init.signal?.aborted);
+	const gone = () => (latest?.aborted ?? false) || (init.signal?.aborted ?? false);
 	let resp: Response;
 	try {
 		resp = await send(url, latest ? { ...init, signal } : init);
@@ -160,7 +169,7 @@ async function asked<T>(
 		}
 		return said;
 	}
-	const body = (await bodyOf(resp).catch(() => null)) ?? {};
+	const body = fields(await bodyOf(resp).catch(() => null));
 	if (gone()) return never();
 	const handle = asking.on?.[resp.status];
 	if (handle) {

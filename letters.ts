@@ -25,7 +25,7 @@ const DIGIT = -1;
 const FOREIGN = ALPHABET.length;
 
 /** The name as it files: without the English article it is written with. */
-export function filedAs(name: string): string {
+export function filedAs(name: string | null | undefined): string {
 	return (name ?? '').trim().replace(/^the\s+/i, '');
 }
 
@@ -35,13 +35,12 @@ export function filedAs(name: string): string {
 export function initialOf(name: string): string {
 	const text = filedAs(name).normalize('NFC');
 	if (!text) return '#';
-	const first = text[0];
-	if (/\d/.test(first)) return '#';
+	if (/\d/.test(text.charAt(0))) return '#';
 	const lowered = text.slice(0, 2).toLocaleLowerCase('hr');
-	if (DIGRAPHS.has(lowered)) return lowered[0].toLocaleUpperCase('hr') + lowered[1];
-	const letter = lowered[0];
+	if (DIGRAPHS.has(lowered)) return lowered.charAt(0).toLocaleUpperCase('hr') + lowered.charAt(1);
+	const letter = lowered.charAt(0);
 	if (RANK.has(letter)) return letter.toLocaleUpperCase('hr');
-	const stripped = letter.normalize('NFD')[0];
+	const stripped = letter.normalize('NFD').charAt(0);
 	if (RANK.has(stripped)) return stripped.toLocaleUpperCase('hr');
 	return /\p{L}|\p{N}/u.test(letter) ? '?' : '#';
 }
@@ -53,10 +52,10 @@ function key(text: string): Piece[] {
 	const out: Piece[] = [];
 	let at = 0;
 	while (at < lowered.length) {
-		const letter = lowered[at];
+		const letter = lowered.charAt(at);
 		if (/\d/.test(letter)) {
 			let run = at;
-			while (run < lowered.length && /\d/.test(lowered[run])) run += 1;
+			while (run < lowered.length && /\d/.test(lowered.charAt(run))) run += 1;
 			// a number is a number, not a row of characters: 300 files before
 			// 1917 — padded so that comparing the text compares the value
 			out.push([DIGIT, lowered.slice(at, run).padStart(20, '0')]);
@@ -64,8 +63,9 @@ function key(text: string): Piece[] {
 			continue;
 		}
 		const pair = lowered.slice(at, at + 2);
-		if (DIGRAPHS.has(pair)) {
-			out.push([RANK.get(pair)!, pair]);
+		const both = DIGRAPHS.has(pair) ? RANK.get(pair) : undefined;
+		if (both !== undefined) {
+			out.push([both, pair]);
 			at += 2;
 			continue;
 		}
@@ -75,7 +75,7 @@ function key(text: string): Piece[] {
 			out.push([rank, letter]);
 			continue;
 		}
-		const stripped = letter.normalize('NFD')[0];
+		const stripped = letter.normalize('NFD').charAt(0);
 		const under = RANK.get(stripped);
 		if (under !== undefined) out.push([under, letter]);
 		else if (/\p{L}|\p{N}/u.test(letter)) out.push([FOREIGN, letter]);
@@ -88,10 +88,11 @@ function key(text: string): Piece[] {
 export function compareHr(a: string, b: string): number {
 	const ka = key(a);
 	const kb = key(b);
-	const n = Math.min(ka.length, kb.length);
-	for (let i = 0; i < n; i += 1) {
-		if (ka[i][0] !== kb[i][0]) return ka[i][0] - kb[i][0];
-		if (ka[i][1] !== kb[i][1]) return ka[i][1] < kb[i][1] ? -1 : 1;
+	for (const [i, [rank, text]] of ka.entries()) {
+		const other = kb[i];
+		if (!other) break;
+		if (rank !== other[0]) return rank - other[0];
+		if (text !== other[1]) return text < other[1] ? -1 : 1;
 	}
 	return ka.length - kb.length;
 }

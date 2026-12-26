@@ -1,3 +1,4 @@
+import { on } from 'svelte/events';
 import { keep, recall } from './stored';
 
 export type Theme = 'light' | 'dark' | 'system';
@@ -44,7 +45,7 @@ class ThemeStore {
 		applyToDom(isDark(this.theme));
 		if (!this.#mqBound) {
 			this.#mqBound = true;
-			window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+			on(window.matchMedia('(prefers-color-scheme: dark)'), 'change', () => {
 				if (this.theme === 'system') applyToDom(systemPrefersDark());
 			});
 		}

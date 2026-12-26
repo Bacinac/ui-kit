@@ -76,6 +76,7 @@ export { default as Tabs } from './Tabs.svelte';
 export type { Tab } from './Tabs.svelte';
 export { default as Icon } from './Icon.svelte';
 export { settle } from './settle';
+export { follow } from './follow';
 export { hold } from './hold';
 export { default as Heading } from './Heading.svelte';
 export { default as Frame } from './Frame.svelte';

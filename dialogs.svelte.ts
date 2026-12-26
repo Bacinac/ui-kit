@@ -46,7 +46,7 @@ class DialogStore {
 	alert(opts: { title: string; message: string; confirmLabel?: string }): Promise<void> {
 		this.#supersede();
 		return new Promise<void>((resolve) => {
-			this.current = { kind: 'alert', ...opts, resolve: () => resolve() };
+			this.current = { kind: 'alert', ...opts, resolve: () => { resolve(); } };
 		});
 	}
 

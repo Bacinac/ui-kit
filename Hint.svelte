@@ -24,7 +24,7 @@
 	}
 </script>
 
-<svelte:window onclick={away} onkeydown={(e) => e.key === 'Escape' && (open = false)} />
+<svelte:window onclick={away} onkeydown={(e: KeyboardEvent) => e.key === 'Escape' && (open = false)} />
 
 <span class="hint" bind:this={root}>
 	<button type="button" aria-label={t('help.title')} aria-expanded={open} onclick={() => (open = !open)}

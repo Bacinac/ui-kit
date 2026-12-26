@@ -20,7 +20,7 @@
 	import Icon from './Icon.svelte';
 	import Tag, { type Tone } from './Tag.svelte';
 
-	export type Fact = { text: string; tone?: Tone; kind?: string; icon?: string };
+	export interface Fact { text: string; tone?: Tone; kind?: string; icon?: string }
 
 	let {
 		facts = [],

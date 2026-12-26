@@ -32,8 +32,9 @@
 		blocked?: boolean;
 		/** a verb more exact than "save", when the page has one */
 		saveLabel?: string;
-		/** sends it; the form closes unless this answers `false` or throws */
-		onsave: () => void | boolean | Promise<void | boolean>;
+		/** sends it; the form closes unless this answers `false`, at once or as a
+		 *  promise, or throws */
+		onsave: () => unknown;
 		/** told the form was given up, to empty the fields */
 		oncancel?: () => void;
 		children: Snippet;
@@ -69,7 +70,9 @@
 		class="open-form"
 		bind:this={form}
 		onsubmit={submit}
-		onkeydown={(e) => e.key === 'Escape' && cancel()}
+		onkeydown={(e) => {
+			if (e.key === 'Escape') cancel();
+		}}
 	>
 		{@render children()}
 		<SaveButton type="submit" {size} {dirty} {saving} {blocked} label={saveLabel} />

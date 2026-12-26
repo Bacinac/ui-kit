@@ -3,7 +3,7 @@
 // at once — so everything that closes on Escape asks here whether it is the one
 // on top before it does.
 
-type Layer = { close: () => void };
+interface Layer { close: () => void }
 const stack: Layer[] = [];
 
 export function layer(close: () => void) {

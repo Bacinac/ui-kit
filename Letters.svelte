@@ -71,7 +71,7 @@
 				type="button"
 				data-letter={letter}
 				class:held={held === letter}
-				onclick={() => onjump(letter)}
+				onclick={() => { onjump(letter); }}
 				tabindex="-1"
 			>
 				{letter}

@@ -52,7 +52,7 @@ export class SettingsDraft<S extends StoredSetting = StoredSetting> {
 		);
 		this.saving = true;
 		const got = await request<S[]>(this.#url, json(changes, 'PUT'), {
-			on: { 400: (body) => this.#refused(body.detail) }
+			on: { 400: (body) => { this.#refused(body.detail); } }
 		});
 		this.saving = false;
 		if (!got) return false;

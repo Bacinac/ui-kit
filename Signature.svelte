@@ -9,7 +9,7 @@
 	const year = new Date().getFullYear();
 </script>
 
-<span><a {href}>{MAKER.name}</a>{#if version}{' '}· v{version}{/if} · © {year}</span>
+<span><a {href}>{MAKER.name}</a> {#if version}· v{version}{/if} · © {year}</span>
 
 <style>
 	a {

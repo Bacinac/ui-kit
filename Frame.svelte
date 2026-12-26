@@ -1,5 +1,5 @@
 <script lang="ts" module>
-	export type Section = {
+	export interface Section {
 		href: string;
 		label: string;
 		/** the inside of a 24×24 outline drawing, for the phone's bottom bar */
@@ -8,8 +8,8 @@
 		active?: boolean;
 		/** shown under the section while you are in it */
 		children?: Section[];
-	};
-	export type AccountItem = {
+	}
+	export interface AccountItem {
 		label: string;
 		href?: string;
 		/** opens in a window of its own */
@@ -17,14 +17,14 @@
 		onpick?: () => void;
 		/** only on a narrow screen, for what the top bar carries on a wide one */
 		narrow?: boolean;
-	};
-	export type Account = {
+	}
+	export interface Account {
 		name: string;
 		role?: string;
 		href: string;
 		onlogout?: () => void;
 		items?: AccountItem[];
-	};
+	}
 
 	export const isHere = (s: Section, pathname: string) =>
 		s.active ??
@@ -55,6 +55,7 @@
 
 	import { onDestroy, type Snippet } from 'svelte';
 	import { actions } from './actions.svelte';
+	import { follow } from './follow';
 	import { t } from './i18n.svelte';
 	import { narrow } from './narrow.svelte';
 	import Signature from './Signature.svelte';
@@ -117,8 +118,8 @@
 	// a sheet holding one plain link is a tap spent on nothing; that one takes
 	// the fifth place on the bar instead
 	const lone = $derived.by(() => {
-		const left = rest.flat();
-		return left.length === 1 && !left[0].children ? left[0] : null;
+		const [only, ...others] = rest.flat();
+		return only && others.length === 0 && !only.children ? only : null;
 	});
 	const onBar = $derived(lone ? [...tabbed, lone] : tabbed);
 	const more = $derived(lone ? [] : rest);
@@ -140,7 +141,7 @@
 	let actsEl = $state<HTMLElement>();
 	let popEl = $state<HTMLElement>();
 	$effect(() => {
-		void pathname;
+		follow(pathname);
 		sheet = false;
 		menu = false;
 		acts = false;
@@ -355,8 +356,11 @@
 		stroke-width="1.8"
 		stroke-linecap="round"
 		stroke-linejoin="round"
-		aria-hidden="true">{@html inside}</svg
+		aria-hidden="true"
 	>
+		<!-- eslint-disable-next-line svelte/no-at-html-tags -- path data: MORE of this file, or a section's icon as the product wrote it -->
+		{@html inside}
+	</svg>
 {/snippet}
 
 <style>

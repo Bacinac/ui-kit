@@ -5,6 +5,7 @@
 // removed. The watcher notes a newer build, reloads a tab nobody is
 // using, and after a reload says what the tab now runs.
 
+import { on } from 'svelte/events';
 import { t } from './i18n.svelte';
 import { recall, keep } from './stored';
 import { toasts } from './toasts.svelte';
@@ -14,19 +15,19 @@ const POLL_MS = 120_000;
 const QUIET_MS = 300_000;
 
 /** What a product's /version says about the build it serves. */
-export type Revision = {
+export interface Revision {
 	version: string;
 	sha?: string;
 	branch?: string;
 	committed_at?: string | null;
 	dirty?: boolean;
-};
+}
 
-export type Surroundings = {
+export interface Surroundings {
 	reload: () => void;
 	/** Nobody would lose anything to a reload now. */
 	idle: () => boolean;
-};
+}
 
 export class VersionWatch<R extends { version: string }> {
 	/** The build this tab runs, as the server described it when the tab loaded. */
@@ -104,7 +105,7 @@ export class VersionWatch<R extends { version: string }> {
 		this.#watching = true;
 		void this.boot();
 		setInterval(() => void this.check(), everyMs);
-		document.addEventListener('visibilitychange', () => {
+		on(document, 'visibilitychange', () => {
 			if (document.visibilityState === 'visible') void this.check();
 			else this.#reloadIfIdle();
 		});
@@ -125,14 +126,14 @@ export class VersionWatch<R extends { version: string }> {
 function browser(): Surroundings {
 	let touched = Date.now();
 	for (const kind of ['pointerdown', 'keydown', 'wheel', 'touchstart']) {
-		window.addEventListener(kind, () => (touched = Date.now()), { capture: true, passive: true });
+		on(window, kind, () => { touched = Date.now(); }, { capture: true, passive: true });
 	}
 	const busy = () =>
 		[...document.querySelectorAll<HTMLMediaElement>('video, audio')].some((m) => !m.paused) ||
 		document.querySelector('[role="dialog"], [role="alertdialog"]') !== null ||
 		document.activeElement?.matches('input, textarea, select, [contenteditable="true"]') === true;
 	return {
-		reload: () => window.location.reload(),
+		reload: () => { window.location.reload(); },
 		idle: () =>
 			!busy() && (document.visibilityState === 'hidden' || Date.now() - touched >= QUIET_MS)
 	};

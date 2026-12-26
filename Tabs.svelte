@@ -1,5 +1,5 @@
 <script lang="ts" module>
-	export type Tab = {
+	export interface Tab {
 		key: string;
 		label: string;
 		warn?: boolean;
@@ -7,7 +7,7 @@
 		 * tab: what it runs through, what it is. Shown whether or not it is the
 		 * tab in front. */
 		badge?: { text: string; tone?: 'ok' | 'warn' };
-	};
+	}
 </script>
 
 <script lang="ts">
@@ -27,7 +27,7 @@
 
 <nav class="tabs">
 	{#each tabs as tab (tab.key)}
-		<button type="button" class:active={active === tab.key} onclick={() => onpick(tab.key)}>
+		<button type="button" class:active={active === tab.key} onclick={() => { onpick(tab.key); }}>
 			{tab.label}
 			{#if tab.badge}
 				<span class="badge {tab.badge.tone ?? 'ok'}">{tab.badge.text}</span>

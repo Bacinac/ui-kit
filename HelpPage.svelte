@@ -20,6 +20,7 @@
 	<a class="back" href="/help">← {t('help.title')}</a>
 	{#if article}
 		<h1>{article.title[i18n.locale]}</h1>
+		<!-- eslint-disable-next-line svelte/no-at-html-tags -- renderMarkdown escapes the text before it adds its own tags -->
 		<div class="body">{@html html}</div>
 		{@render after?.(article)}
 	{:else}

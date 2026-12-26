@@ -44,7 +44,7 @@
 		{#each values as item (item)}
 			<span class="chip">
 				{item}
-				<button type="button" onclick={() => drop(item)} aria-label={item}>×</button>
+				<button type="button" onclick={() => { drop(item); }} aria-label={item}>×</button>
 			</span>
 		{/each}
 		<input {id} bind:value={entry} onkeydown={key} onblur={add} {placeholder} />

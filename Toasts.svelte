@@ -4,7 +4,7 @@
 
 <div class="stack">
 	{#each toasts.toasts as toast (toast.id)}
-		<button class={`toast ${toast.kind}`} onclick={() => toasts.dismiss(toast.id)}>
+		<button type="button" class="toast {toast.kind}" onclick={() => { toasts.dismiss(toast.id); }}>
 			{toast.text}
 		</button>
 	{/each}

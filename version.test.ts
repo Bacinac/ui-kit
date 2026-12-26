@@ -3,14 +3,14 @@ import { registerModule } from './i18n.svelte';
 import { toasts } from './toasts.svelte';
 import { VersionWatch } from './version.svelte';
 
-type Rev = { version: string; sha?: string };
+interface Rev { version: string; sha?: string }
 
-function served(...answers: (Rev | Error)[]) {
-	const queue = [...answers];
-	return async () => {
-		const next = queue.length > 1 ? queue.shift()! : queue[0];
-		if (next instanceof Error) throw next;
-		return next;
+function served(first: Rev | Error, ...later: (Rev | Error)[]) {
+	const queue = [first, ...later];
+	let next = first;
+	return () => {
+		next = queue.shift() ?? next;
+		return next instanceof Error ? Promise.reject(next) : Promise.resolve(next);
 	};
 }
 

@@ -1,16 +1,17 @@
 <script lang="ts" module>
-	export type Pick = {
+	export interface Pick {
 		key: string;
 		label: string;
 		/** the label a narrow row says instead: 24 h for 24 hours */
 		short?: string;
 		/** a fact about the thing behind the pill — how many, how long, what year */
 		note?: string;
-	};
+	}
 </script>
 
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import { follow } from './follow';
 
 	// A small set, chosen among: one of them, or as many as you like. Pills
 	// rather than checkboxes because the same row has to work under a mouse and
@@ -68,7 +69,7 @@
 
 	const said = $derived(picks.map((p) => p.label).join('\n'));
 	$effect(() => {
-		void said;
+		follow(said);
 		need = 0;
 	});
 	$effect(() => {
@@ -79,7 +80,7 @@
 			if (!tight && row.scrollWidth > row.clientWidth) need = row.scrollWidth;
 		});
 		seen.observe(row);
-		return () => seen.disconnect();
+		return () => { seen.disconnect(); };
 	});
 	// labels that changed are measured once drawn
 	$effect(() => {
@@ -116,7 +117,7 @@
 			aria-label={face || tight ? pick.label : undefined}
 			title={tight && !face ? pick.label : undefined}
 			{disabled}
-			onclick={() => press(pick.key)}
+			onclick={() => { press(pick.key); }}
 		>
 			{#if face}{@render face(pick)}{:else}<span class="word">{tight ? (pick.short ?? pick.label) : pick.label}</span>{/if}{#if pick.note}<span class="note">{pick.note}</span>{/if}
 		</button>

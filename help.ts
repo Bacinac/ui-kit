@@ -19,7 +19,7 @@ import type { Locale } from './i18n.svelte';
 
 export type HelpGroup = 'concepts' | 'operating';
 
-export type HelpEntry = {
+export interface HelpEntry {
 	slug: string;
 	group: HelpGroup;
 	/** the addresses this article explains — the frame's "?" opens it there —
@@ -27,7 +27,7 @@ export type HelpEntry = {
 	pages?: string[] | Record<string, string[]>;
 	title: Record<Locale, string>;
 	summary: Record<Locale, string>;
-};
+}
 
 export type HelpArticle = HelpEntry & { body: Record<Locale, string> };
 
@@ -57,7 +57,8 @@ export class Help {
 
 	private pagesOf(a: HelpEntry): string[] {
 		if (!a.pages) return [];
-		return Array.isArray(a.pages) ? a.pages : (a.pages[this.app!] ?? []);
+		if (Array.isArray(a.pages)) return a.pages;
+		return this.app === undefined ? [] : (a.pages[this.app] ?? []);
 	}
 
 	bySlug(slug: string): HelpArticle | undefined {

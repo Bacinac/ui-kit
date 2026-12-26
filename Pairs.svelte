@@ -1,8 +1,8 @@
 <script lang="ts" module>
-	export type Pair = {
+	export interface Pair {
 		label: string;
 		value: string | number;
-	};
+	}
 </script>
 
 <script lang="ts">

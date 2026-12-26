@@ -50,7 +50,8 @@
 	<header>{@render brand()}</header>
 	<div class="text">
 		<p class="tagline">{tagline}</p>
-		<p>{intro}{#if motto}{' '}{@html motto}{/if}</p>
+		<!-- eslint-disable-next-line svelte/no-at-html-tags -- the motto is markup from the product's own catalogue -->
+		<p>{intro} {#if motto}{@html motto}{/if}</p>
 		<section>
 			<Heading label={t('about.heading.what')} />
 			<p>{what}</p>

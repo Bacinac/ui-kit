@@ -61,7 +61,7 @@ class I18n {
 	    registered under the same rule — a word said again stops it — and
 	    replacing whatever an earlier call laid there, so asking twice is not
 	    saying twice. Everything already on screen is said again with them. */
-	extend(catalogs: Catalogs) {
+	extend(catalogs: Partial<Catalogs>) {
 		const next: Catalogs = { hr: {}, en: {} };
 		for (const locale of ['hr', 'en'] as Locale[]) {
 			const said = Object.keys(catalogs[locale] ?? {}).filter((k) => k in this.#registered[locale]);

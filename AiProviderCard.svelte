@@ -4,21 +4,21 @@
 	   per provider; DIDA needs a model per role, so the card is the kit's and the
 	   roles are what a product hands it. */
 
-	export type AiSetting = {
+	export interface AiSetting {
 		provider: string;
 		api_key_masked: string;
 		enabled: boolean;
 		models: Record<string, string>;
 		last_used_at: string | null;
-	};
+	}
 	/** a role the product calls a model for, worded by the product */
-	export type AiRole = { key: string; label: string; hint?: string };
+	export interface AiRole { key: string; label: string; hint?: string }
 	/** the product's own JSON request: its base URL, its session, its words for
 	 *  a refusal; throws an Error carrying the sentence to show */
 	export type AiCall = <T>(path: string, init?: RequestInit) => Promise<T>;
 
-	type ModelOption = { id: string; label: string; roles: string[] };
-	type TestResult = { model: string; ok: boolean; latency_ms: number; error: string | null };
+	interface ModelOption { id: string; label: string; roles: string[] }
+	interface TestResult { model: string; ok: boolean; latency_ms: number; error: string | null }
 
 	export const AI_PROVIDERS: Record<string, { label: string; keyUrl: string; placeholder: string }> = {
 		anthropic: {
@@ -76,6 +76,13 @@
 
 	const offered = (role: string) => (models ?? []).filter((m) => m.roles.includes(role));
 	const listed = (role: string) => offered(role).some((m) => m.id === chosen[role]);
+	/** The model a role holds, as an option of its own while the provider's list
+	 *  does not carry it. */
+	function kept(role: string): { value: string; label: string }[] {
+		const id = chosen[role];
+		if (!id || listed(role)) return [];
+		return [{ value: id, label: models === null ? id : `${id} · ${t('ai.modelUnavailable')}` }];
+	}
 	const complete = $derived(roles.every((r) => chosen[r.key]));
 	const changed = $derived(
 		stored !== null &&
@@ -213,20 +220,7 @@
 				label={role.label}
 				placeholder={t('ai.modelPick')}
 				wide
-				options={[
-					...(chosen[role.key] && !listed(role.key)
-						? [
-								{
-									value: chosen[role.key],
-									label:
-										models === null
-											? chosen[role.key]
-											: `${chosen[role.key]} · ${t('ai.modelUnavailable')}`
-								}
-							]
-						: []),
-					...offered(role.key).map((m) => ({ value: m.id, label: m.label }))
-				]}
+				options={[...kept(role.key), ...offered(role.key).map((m) => ({ value: m.id, label: m.label }))]}
 			/>
 		</Field>
 	{/each}

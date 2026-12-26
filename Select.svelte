@@ -1,11 +1,11 @@
 <script lang="ts" module>
-	export type Option = {
+	export interface Option {
 		value: string;
 		label: string;
 		disabled?: boolean;
 		/** the heading it stands under; options of one group follow one another */
 		group?: string;
-	};
+	}
 </script>
 
 <script lang="ts">

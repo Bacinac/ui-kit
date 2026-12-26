@@ -30,10 +30,7 @@
 
 	// the prop is where it starts, not where it stays: after the first click the
 	// card is showing what the person chose, not what the caller suggested
-	let shown = $state(false);
-	$effect(() => {
-		shown = open;
-	});
+	let shown = $derived(open);
 </script>
 
 <section class="card">
