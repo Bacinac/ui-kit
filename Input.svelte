@@ -5,7 +5,7 @@
 	// and says what it is through `label`; under a visible label it is what
 	// `Field` draws.
 
-	import type { FullAutoFill } from 'svelte/elements';
+	import type { FullAutoFill, KeyboardEventHandler } from 'svelte/elements';
 
 	let {
 		id,
@@ -22,8 +22,10 @@
 		chars,
 		wide = false,
 		mono = false,
+		focus = false,
 		disabled = false,
 		onchange,
+		onblur,
 		onkeydown
 	}: {
 		id?: string;
@@ -46,11 +48,16 @@
 		wide?: boolean;
 		/** a value read character by character: a host name, an address, a key */
 		mono?: boolean;
+		/** takes the focus and selects what it holds when it appears, for a box
+		 *  opened by a click to edit one thing */
+		focus?: boolean;
 		disabled?: boolean;
 		/** told the value once it is entered, for a box that acts rather than
 		 *  waiting for a Save */
 		onchange?: (value: string) => void;
-		onkeydown?: (event: KeyboardEvent) => void;
+		/** told the value when the focus leaves it */
+		onblur?: (value: string) => void;
+		onkeydown?: KeyboardEventHandler<HTMLInputElement>;
 	} = $props();
 </script>
 
@@ -71,7 +78,16 @@
 	class:mono
 	style:width={chars && !wide ? `calc(${chars}ch + 1.6rem)` : undefined}
 	onchange={(e) => onchange?.(e.currentTarget.value)}
+	onblur={(e) => onblur?.(e.currentTarget.value)}
 	{onkeydown}
+	{@attach (node) => {
+		// by the element rather than the autofocus attribute, which moves a screen
+		// reader that never asked to go there
+		if (focus) {
+			node.focus();
+			node.select();
+		}
+	}}
 />
 
 <style>

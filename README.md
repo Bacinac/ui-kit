@@ -104,7 +104,8 @@ Controls
   wraps
 - `Input` — the one box that is typed into (`type`, `chars` or `wide`), named
   by `label` when no label stands over it; `onchange` for a box that acts
-  without a Save
+  without a Save, `onblur` for one that acts when left, `list` for a
+  `datalist` of suggestions, `focus` for one opened by a click to edit
 - `Select` — one of a list too long for `Picks`, over the browser's own
   select: `options` already worded and ordered, `placeholder` or `none`,
   `onchange`
